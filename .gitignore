@@ -1,0 +1,9 @@
+node_modules
+.next
+local.db
+local.db-*
+.env
+.env.local
+.vercel
+.venv
+_claude_video_snapshot.tgz
