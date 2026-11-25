@@ -8,9 +8,17 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { code } = await params;
-  const [p] = await query('SELECT code, name, brand FROM products WHERE lower(code) = lower(?)', [code]);
+  const [p] = await query('SELECT code, name, brand, image, description_ar FROM products WHERE lower(code) = lower(?)', [code]);
   if (!p) return {};
-  return { title: `${p.code} ${p.name}${p.brand ? ` — ${p.brand}` : ''} | Andalousie` };
+  const title = `${p.code} ${p.name}${p.brand ? ` — ${p.brand}` : ''} | Andalousie`;
+  // عند مشاركة رابط العطر في واتساب تظهر صورته
+  const images = p.image ? [{ url: p.image, width: 800, height: 1000, alt: p.name }] : undefined;
+  return {
+    title,
+    description: p.description_ar || undefined,
+    openGraph: { type: 'website', siteName: 'Andalousie Parfums', title, description: p.description_ar || undefined, images },
+    twitter: { card: 'summary_large_image', title, images: images?.map((i) => i.url) },
+  };
 }
 
 export default async function Product({ params }) {
