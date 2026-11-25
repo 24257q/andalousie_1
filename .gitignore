@@ -7,3 +7,6 @@ local.db-*
 .vercel
 .venv
 _claude_video_snapshot.tgz
+
+.vercel
+.env*

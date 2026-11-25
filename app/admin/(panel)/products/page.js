@@ -3,7 +3,7 @@ import { money, catLabel } from '@/lib/config';
 import Bottle from '@/components/Bottle';
 
 export default async function Products() {
-  const products = await query('SELECT * FROM products ORDER BY category, code');
+  const products = await query('SELECT * FROM products ORDER BY category, substr(code, 1, 1), CAST(substr(code, 2) AS INTEGER), code');
   return (
     <>
       <div className="page-head">

@@ -85,7 +85,7 @@ export default function SaleForm({ products }) {
           <label className="field"><span>تخفيض إضافي (MRU)</span><input type="number" min="0" name="discount" value={discount} onChange={(e) => setDiscount(e.target.value)} /></label>
           <label className="field check" style={{ alignSelf: 'end' }}>
             <input type="checkbox" name="delivery" checked={delivery} onChange={(e) => setDelivery(e.target.checked)} />
-            <span>توصيل (+{SHOP.deliveryFee} MRU)</span>
+            <span>توصيل {SHOP.deliveryFee ? `(+${SHOP.deliveryFee} MRU)` : '(مجاني)'}</span>
           </label>
           {delivery && <label className="field full"><span>العنوان</span><input name="address" /></label>}
           <label className="field full"><span>ملاحظة</span><input name="note" /></label>

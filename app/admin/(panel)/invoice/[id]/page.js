@@ -13,7 +13,7 @@ export default async function Invoice({ params }) {
   // رصيد الولاء كما هو عند هذه الفاتورة (يشمل هذه الفاتورة)
   const loyalty = o.phone ? await loyaltyFor(o.phone, { beforeOrderId: o.id + 1 }) : null;
   const counted = COUNTED_STATUSES.includes(o.status);
-  const extraDiscount = o.discount - (o.reward_value || 0);
+  const extraDiscount = o.discount - (o.reward_value || 0) - (o.promo_value || 0);
 
   return (
     <>
@@ -66,6 +66,7 @@ export default async function Invoice({ params }) {
         <div className="inv-total">
           <div><span>المجموع الفرعي / Sous-total</span><span>{money(o.subtotal)}</span></div>
           {o.reward ? <div className="inv-gift"><span>🎁 عطر مجاني / Offert ({o.reward_item})</span><span>− {money(o.reward_value)}</span></div> : null}
+          {o.promo_value > 0 ? <div className="inv-gift"><span>🇲🇷 عرض 28 نوفمبر / Offre 28 nov. ({o.promo_item} → {money(o.promo_price)})</span><span>− {money(o.promo_value)}</span></div> : null}
           {extraDiscount > 0 && <div><span>تخفيض / Remise</span><span>− {money(extraDiscount)}</span></div>}
           {o.delivery_fee > 0 && <div><span>التوصيل / Livraison</span><span>{money(o.delivery_fee)}</span></div>}
           <div className="grand"><span>المجموع / Total</span><span>{money(o.total)}</span></div>

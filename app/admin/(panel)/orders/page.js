@@ -56,7 +56,7 @@ export default async function Orders({ searchParams }) {
                 <td>{o.customer_name || '—'}<div className="muted small" dir="ltr">{o.phone}</div></td>
                 <td className="wrap" style={{ maxWidth: 220 }}>{o.summary}</td>
                 <td>{payLabel(o.payment)}{o.delivery ? <div className="muted small">🚚 توصيل</div> : null}</td>
-                <td><strong>{money(o.total)}</strong></td>
+                <td><strong>{money(o.total)}</strong>{o.promo_value > 0 ? <div className="muted small">🇲🇷 عرض {money(o.promo_price)}</div> : null}</td>
                 <td><StatusSelect id={o.id} status={o.status} /></td>
                 <td><a className="btn btn-light btn-sm" href={`/admin/invoice/${o.id}`}>🖨 فاتورة</a></td>
               </tr>

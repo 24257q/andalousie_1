@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLang, collectionUrl } from './Providers';
-import { CATEGORIES, FAMILIES } from '@/lib/config';
+import { CATEGORIES, FAMILIES, newFirst } from '@/lib/config';
 import { priceRange } from '@/lib/product';
 import ProductCard from './ProductCard';
 
@@ -19,7 +19,7 @@ export default function Collection({ products, cat, family }) {
     let l = inCat.filter((p) => !family || p.family === family);
     const order = (p) => CATEGORIES.findIndex((c) => c.id === p.category);
     const by = {
-      default: (a, b) => order(a) - order(b) || a.code.localeCompare(b.code, undefined, { numeric: true }),
+      default: (a, b) => newFirst(a, b) || order(a) - order(b) || a.code.localeCompare(b.code, undefined, { numeric: true }),
       priceAsc: (a, b) => priceRange(a)[0] - priceRange(b)[0],
       priceDesc: (a, b) => priceRange(b)[0] - priceRange(a)[0],
       nameAsc: (a, b) => a.name.localeCompare(b.name),

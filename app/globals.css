@@ -73,6 +73,9 @@ h1, h2, h3, h4 { color: var(--ink); }
 
 /* ---------- Announcement bar ---------- */
 .announce { background: var(--ink); color: #fff; text-align: center; font-size: 13px; height: 38px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.promo-bar { background: linear-gradient(90deg, #c8102e 0 4px, #00a95c 4px calc(100% - 4px), #c8102e calc(100% - 4px)); color: #fff; text-align: center; font-size: 13px; font-weight: 600; padding: 8px 16px; line-height: 1.5; }
+.totals .promo-line { color: #00843d; }
+.promo-note { margin: 6px 0 0; font-size: 12px; color: var(--muted, #777); }
 .announce-msg { margin: 0; animation: fadeUp .5s ease; padding: 0 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -173,6 +176,7 @@ h1, h2, h3, h4 { color: var(--ink); }
 .pcard-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #f4f3f1; cursor: pointer; }
 .bottle-svg, .bottle-img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .6s ease; }
 .pcard-media:hover .bottle-svg, .pcard-media:hover .bottle-img { transform: scale(1.06); }
+.pcard-new { position: absolute; top: 12px; inset-inline-end: 12px; background: #b08d57; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 9px; letter-spacing: .08em; text-transform: uppercase; z-index: 1; }
 .pcard-code { position: absolute; top: 12px; inset-inline-start: 12px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; padding: 0 8px; letter-spacing: .06em; }
 .pcard-actions { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; opacity: 0; transform: translateY(12px); transition: all .3s ease; }
 .pcard-media:hover .pcard-actions { opacity: 1; transform: none; }

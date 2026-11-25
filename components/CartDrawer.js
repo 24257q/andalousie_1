@@ -1,7 +1,9 @@
 'use client';
 import { useState } from 'react';
 import { useLang, useCart } from './Providers';
-import { SHOP, PAYMENTS, money } from '@/lib/config';
+import { SHOP, PAYMENTS, money, promoPick } from '@/lib/config';
+import usePromo from './usePromo';
+import { buildOrderMessage } from '@/lib/waMessage';
 import Bottle from './Bottle';
 import { IconClose, IconBag, IconWhatsapp } from './Icons';
 
@@ -12,8 +14,11 @@ export default function CartDrawer() {
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
 
+  const promo = usePromo(cart.open);
+  const promoItem = promo ? promoPick(cart.items, promo.price) : null;
+  const promoValue = promoItem ? promoItem.price - promo.price : 0;
   const fee = form.delivery ? SHOP.deliveryFee : 0;
-  const total = cart.subtotal + fee;
+  const total = cart.subtotal - promoValue + fee;
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   async function submit(e) {
@@ -25,37 +30,38 @@ export default function CartDrawer() {
 
     // 1) حفظ الطلب في لوحة الأدمين
     let orderId = null;
+    let saved = null;
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, items: cart.items.map((i) => ({ id: i.id, qty: i.qty, size: i.size })) }),
       });
-      if (res.ok) orderId = (await res.json()).id;
+      if (res.ok) {
+        saved = await res.json();
+        orderId = saved.id;
+      }
     } catch {}
 
-    // 2) فتح واتساب برسالة جاهزة
-    const pay = PAYMENTS.find((p) => p.id === form.payment)?.[lang];
-    const lines = [
-      `${orderId ? `${t('orderNo')} #${orderId}` : t('newOrder')} — ${lang === 'ar' ? SHOP.nameAr : SHOP.nameFr}`,
-      '',
-      ...cart.items.map((i) => `• ${i.code} ${i.name}${i.size ? ` (${i.size})` : ''} × ${i.qty} = ${money(i.price * i.qty)}`),
-      '',
-      `${t('subtotal')}: ${money(cart.subtotal)}`,
-      form.delivery ? `${t('deliveryFee')}: ${money(fee)}` : `${t('delivery')}: ${t('pickup')}`,
-      `${t('total')}: ${money(total)}`,
-      '',
-      `${t('name')}: ${form.customer_name}`,
-      `${t('phone')}: ${form.phone}`,
-      form.delivery ? `${t('address')}: ${form.address}` : null,
-      `${t('payment')}: ${pay}`,
-      form.note ? `${t('note')}: ${form.note}` : null,
-    ].filter((l) => l !== null);
+    // 2) فتح واتساب برسالة جاهزة ومرتبة (أرقام العرض والمجموع كما سجّلها الخادم إن وُجدت)
+    const promoLine = saved
+      ? (saved.promoValue > 0 ? { item: saved.promoItem, price: saved.promoPrice, value: saved.promoValue } : null)
+      : (promoValue > 0 ? { item: `${promoItem.code} ${promoItem.name}`, price: promo.price, value: promoValue } : null);
+    const text = buildOrderMessage({
+      lang,
+      orderId,
+      items: cart.items,
+      subtotal: cart.subtotal,
+      promo: promoLine,
+      form,
+      fee,
+      total: saved ? saved.total : total,
+    });
 
     cart.clear();
     cart.setOpen(false);
     setSending(false);
-    window.location.href = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.location.href = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
   }
 
   if (!cart.open) return null;
@@ -119,8 +125,12 @@ export default function CartDrawer() {
 
               <div className="totals">
                 <div><span>{t('subtotal')}</span><span>{money(cart.subtotal)}</span></div>
-                <div><span>{t('deliveryFee')}</span><span>{money(fee)}</span></div>
+                {promoValue > 0 && (
+                  <div className="promo-line"><span>🇲🇷 {t('promoLine')} ({promoItem.code} → {money(promo.price)})</span><span>−{money(promoValue)}</span></div>
+                )}
+                <div><span>{t('deliveryFee')}</span><span>{fee ? money(fee) : t('free')}</span></div>
                 <div className="grand"><span>{t('total')}</span><span>{money(total)}</span></div>
+                {promoValue > 0 && <p className="promo-note">{t('promoNote')}</p>}
               </div>
 
               {error && <p className="error">{error}</p>}

@@ -1,7 +1,7 @@
 'use client';
 import { useMemo } from 'react';
 import { useLang, useUi, collectionUrl } from './Providers';
-import { CATEGORIES, FAMILIES } from '@/lib/config';
+import { CATEGORIES, FAMILIES, newFirst } from '@/lib/config';
 import ProductCard from './ProductCard';
 import { PhotoOr } from './Bits';
 
@@ -48,9 +48,10 @@ export function Products({ products }) {
     const order = (p) => CATEGORIES.findIndex((c) => c.id === p.category);
     // ترتيب: الأحدث أولاً، ثم حسب الفئة (رجالي، نسائي، للجنسين، المنزل، السيارة)، ثم الكود
     l = [...l].sort((a, b) =>
-      ui.cat === 'new' && !ui.family
-        ? String(b.created_at).localeCompare(String(a.created_at)) || order(a) - order(b) || a.code.localeCompare(b.code)
-        : order(a) - order(b) || a.code.localeCompare(b.code)
+      newFirst(a, b) ||
+      (ui.cat === 'new' && !ui.family
+        ? String(b.created_at).localeCompare(String(a.created_at)) || order(a) - order(b) || a.code.localeCompare(b.code, undefined, { numeric: true })
+        : order(a) - order(b) || a.code.localeCompare(b.code, undefined, { numeric: true }))
     );
     if (ui.cat === 'new' && !ui.family) l = l.slice(0, 12);
     return l;

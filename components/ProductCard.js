@@ -1,6 +1,6 @@
 'use client';
 import { useLang, useCart, useUi } from './Providers';
-import { catLabel } from '@/lib/config';
+import { catLabel, isNewProduct } from '@/lib/config';
 import { sizesOf } from '@/lib/product';
 import Bottle from './Bottle';
 import { Stars, PriceRange } from './Bits';
@@ -22,6 +22,7 @@ export default function ProductCard({ p }) {
           {hover && <img src={hover} alt="" className="pcard-hover" loading="lazy" />}
         </a>
         <span className="pcard-code">{p.code}</span>
+        {isNewProduct(p) && <span className="pcard-new">{t('newBadge')}</span>}
         <div className="pcard-actions">
           <button className="round-btn" onClick={() => ui.setQuick(p)} aria-label={t('quickView')} title={t('quickView')}><IconEye width="18" height="18" /></button>
           <button className="round-btn" onClick={() => cart.add(p)} aria-label={t('add')} title={t('add')}><IconBag width="18" height="18" /></button>

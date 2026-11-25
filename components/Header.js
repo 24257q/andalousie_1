@@ -5,6 +5,7 @@ import { SHOP, LOGO, money } from '@/lib/config';
 import { priceRange } from '@/lib/product';
 import { IconSearch, IconBag, IconMenu, IconClose } from './Icons';
 import Bottle from './Bottle';
+import usePromo from './usePromo';
 
 function Logo() {
   const { lang } = useLang();
@@ -33,6 +34,14 @@ function AnnouncementBar() {
       <p key={i} className="announce-msg">{msgs[i]}</p>
     </div>
   );
+}
+
+// شريط عرض 28 نوفمبر (يختفي تلقائياً عند انتهاء العرض)
+function PromoBar() {
+  const { t } = useLang();
+  const promo = usePromo();
+  if (!promo) return null;
+  return <div className="promo-bar">{t('promoBar')(promo)}</div>;
 }
 
 function SearchOverlay({ products }) {
@@ -107,6 +116,7 @@ export default function Header({ products }) {
   const ui = useUi();
   return (
     <>
+      <PromoBar />
       <AnnouncementBar />
       <header className="site-header">
         <div className="container header-row">
