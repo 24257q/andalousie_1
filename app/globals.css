@@ -657,8 +657,9 @@ bdi { unicode-bidi: isolate; }
 .nf-text { margin: 0 auto 24px; max-width: 460px; color: var(--muted, #777); }
 .nf-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
-/* ---------- تخفيض 20% ---------- */
+/* ---------- السعر قبل التخفيض ---------- */
 .pcard-sale { background: #c8102e; }
+.pcard-sale.below { top: 40px; }
 .price-was { color: #9a9a9a; font-weight: 400; font-size: .85em; margin-inline-end: 4px; }
 .price-now { color: #c8102e; font-weight: 700; }
 .sale-tag { display: inline-block; margin-inline-start: 10px; background: #c8102e; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; vertical-align: middle; }

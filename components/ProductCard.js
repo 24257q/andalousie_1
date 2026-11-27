@@ -1,9 +1,9 @@
 'use client';
 import { useLang, useCart, useUi } from './Providers';
-import { catLabel, isNewProduct, saleOf } from '@/lib/config';
+import { catLabel, isNewProduct, wasOf } from '@/lib/config';
 import { sizesOf } from '@/lib/product';
 import Bottle from './Bottle';
-import { Stars, PriceRange } from './Bits';
+import { Stars, PriceRange, SaleTag } from './Bits';
 import { IconEye, IconBag } from './Icons';
 
 export default function ProductCard({ p }) {
@@ -23,7 +23,7 @@ export default function ProductCard({ p }) {
         </a>
         <span className="pcard-code">{p.code}</span>
         {isNewProduct(p) && <span className="pcard-new">{t('newBadge')}</span>}
-        {saleOf(p) > 0 && <span className="pcard-new pcard-sale">-{saleOf(p)}%</span>}
+        {sizes.length === 1 && <SaleTag was={wasOf(p)} price={sizes[0].p} className={isNewProduct(p) ? 'pcard-new pcard-sale below' : 'pcard-new pcard-sale'} />}
         <div className="pcard-actions">
           <button className="round-btn" onClick={() => ui.setQuick(p)} aria-label={t('quickView')} title={t('quickView')}><IconEye width="18" height="18" /></button>
           <button className="round-btn" onClick={() => cart.add(p)} aria-label={t('add')} title={t('add')}><IconBag width="18" height="18" /></button>
@@ -32,7 +32,7 @@ export default function ProductCard({ p }) {
       <div className="pcard-body">
         <p className="pcard-sub">{p.brand ? `${t('inspiredBy')} ${p.brand}` : catLabel(p.category, lang)}</p>
         <h3 className="pcard-title"><a href={url}><bdi>{p.name}</bdi></a></h3>
-        <p className="pcard-price"><PriceRange sizes={sizes} sale={saleOf(p)} />{sizes.length === 1 && sizes[0].s ? <span className="pcard-size"> · <bdi>{sizes[0].s}</bdi></span> : null}</p>
+        <p className="pcard-price"><PriceRange sizes={sizes} was={wasOf(p)} />{sizes.length === 1 && sizes[0].s ? <span className="pcard-size"> · <bdi>{sizes[0].s}</bdi></span> : null}</p>
         {Number(p.reviews) > 0 && <Stars value={p.rating} count={p.reviews} label={t('reviewsWord')} />}
       </div>
     </article>

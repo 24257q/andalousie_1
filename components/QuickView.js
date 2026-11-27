@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLang, useCart, useUi } from './Providers';
-import { SHOP, money, catLabel, famLabel, saleOf } from '@/lib/config';
+import { SHOP, money, catLabel, famLabel, wasOf } from '@/lib/config';
 import { sizesOf, notesOf } from '@/lib/product';
 import Bottle from './Bottle';
-import { Stars, NoteCircle, SizePicker, Price } from './Bits';
+import { Stars, NoteCircle, SizePicker, Price, SaleTag } from './Bits';
 import { IconClose, IconWhatsapp } from './Icons';
 
 export default function QuickView() {
@@ -36,7 +36,7 @@ export default function QuickView() {
           <p className="pcard-sub">{p.brand ? `${t('inspiredBy')} ${p.brand}` : catLabel(p.category, lang)}</p>
           <h2 className="modal-title"><bdi>{p.name}</bdi></h2>
           {Number(p.reviews) > 0 && <Stars value={p.rating} count={p.reviews} label={t('reviewsWord')} />}
-          <p className="modal-price"><Price value={size.p} sale={saleOf(p)} />{saleOf(p) > 0 && <span className="sale-tag">-{saleOf(p)}%</span>}</p>
+          <p className="modal-price"><Price value={size.p} was={wasOf(p)} /><SaleTag was={wasOf(p)} price={size.p} /></p>
           <SizePicker sizes={sizes} value={size} onChange={setSize} label={t('size')} />
           {top.length > 0 && (
             <div className="qv-notes">

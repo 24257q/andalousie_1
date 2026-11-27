@@ -1,7 +1,7 @@
 'use client';
 // عناصر صغيرة مشتركة: النجوم، دائرة المكون، اختيار الحجم
 import { useEffect, useRef, useState } from 'react';
-import { money, wasPrice } from '@/lib/config';
+import { money } from '@/lib/config';
 
 export function Stars({ value = 0, size = 14, count, label }) {
   const v = Math.round(Number(value) * 2) / 2;
@@ -70,19 +70,25 @@ export function SizePicker({ sizes, value, onChange, label }) {
   );
 }
 
-// sale: نسبة التخفيض (مثلاً 20) — يظهر السعر الأصلي مشطوباً قبل السعر الحالي
-export function Price({ value, sale }) {
-  if (!sale) return <bdi>{money(value)}</bdi>;
+// was: السعر قبل التخفيض — يظهر مشطوباً قبل السعر الحالي (فقط إذا كان أكبر منه)
+export function Price({ value, was }) {
+  if (!(was > value)) return <bdi>{money(value)}</bdi>;
   return (
     <span className="price-sale">
-      <s className="price-was"><bdi>{money(wasPrice(value, sale))}</bdi></s> <bdi className="price-now">{money(value)}</bdi>
+      <s className="price-was"><bdi>{money(was)}</bdi></s> <bdi className="price-now">{money(value)}</bdi>
     </span>
   );
 }
 
-export function PriceRange({ sizes, from, sale }) {
+export function PriceRange({ sizes, from, was }) {
   const prices = sizes.map((x) => x.p);
   const min = Math.min(...prices);
   const max = Math.max(...prices);
-  return min === max ? <Price value={min} sale={sale} /> : <><Price value={min} sale={sale} /> – <Price value={max} sale={sale} /></>;
+  return min === max ? <Price value={min} was={was} /> : <><bdi>{money(min)}</bdi> – <bdi>{money(max)}</bdi></>;
+}
+
+// شارة نسبة التخفيض (مثلاً -33%)
+export function SaleTag({ was, price, className = 'sale-tag' }) {
+  const pct = was > price ? Math.round(((was - price) / was) * 100) : 0;
+  return pct > 0 ? <span className={className}>-{pct}%</span> : null;
 }
