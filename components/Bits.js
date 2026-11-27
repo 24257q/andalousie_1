@@ -1,7 +1,7 @@
 'use client';
 // عناصر صغيرة مشتركة: النجوم، دائرة المكون، اختيار الحجم
 import { useEffect, useRef, useState } from 'react';
-import { money } from '@/lib/config';
+import { money, wasPrice } from '@/lib/config';
 
 export function Stars({ value = 0, size = 14, count, label }) {
   const v = Math.round(Number(value) * 2) / 2;
@@ -70,9 +70,19 @@ export function SizePicker({ sizes, value, onChange, label }) {
   );
 }
 
-export function PriceRange({ sizes, from }) {
+// sale: نسبة التخفيض (مثلاً 20) — يظهر السعر الأصلي مشطوباً قبل السعر الحالي
+export function Price({ value, sale }) {
+  if (!sale) return <bdi>{money(value)}</bdi>;
+  return (
+    <span className="price-sale">
+      <s className="price-was"><bdi>{money(wasPrice(value, sale))}</bdi></s> <bdi className="price-now">{money(value)}</bdi>
+    </span>
+  );
+}
+
+export function PriceRange({ sizes, from, sale }) {
   const prices = sizes.map((x) => x.p);
   const min = Math.min(...prices);
   const max = Math.max(...prices);
-  return min === max ? <bdi>{money(min)}</bdi> : <><bdi>{money(min)}</bdi> – <bdi>{money(max)}</bdi></>;
+  return min === max ? <Price value={min} sale={sale} /> : <><Price value={min} sale={sale} /> – <Price value={max} sale={sale} /></>;
 }

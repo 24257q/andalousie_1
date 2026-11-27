@@ -1,11 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { useLang, useCart, collectionUrl } from './Providers';
-import { SHOP, money, catLabel, famLabel } from '@/lib/config';
+import { SHOP, money, catLabel, famLabel, saleOf } from '@/lib/config';
 import { sizesOf, notesOf, describe } from '@/lib/product';
 import Bottle from './Bottle';
 import ProductCard from './ProductCard';
-import { Stars, NoteCircle, SizePicker, PriceRange } from './Bits';
+import { Stars, NoteCircle, SizePicker, PriceRange, Price } from './Bits';
 import { IconWhatsapp, IconClose, IconTruck, IconChat, IconCard } from './Icons';
 
 export default function ProductPage({ p, related, reviews }) {
@@ -63,8 +63,8 @@ export default function ProductPage({ p, related, reviews }) {
           <a href="#tabs" className="pdp-rating" onClick={() => setTab('reviews')}>
             <Stars value={avg} count={reviews.length} label={t('reviewsWord')} />
           </a>
-          <p className="pdp-price">{sizes.length > 1 ? <bdi>{money(size.p)}</bdi> : <PriceRange sizes={sizes} />}</p>
-          {sizes.length > 1 && <p className="pdp-range"><PriceRange sizes={sizes} /></p>}
+          <p className="pdp-price">{sizes.length > 1 ? <Price value={size.p} sale={saleOf(p)} /> : <PriceRange sizes={sizes} sale={saleOf(p)} />}{saleOf(p) > 0 && <span className="sale-tag">-{saleOf(p)}%</span>}</p>
+          {sizes.length > 1 && <p className="pdp-range"><PriceRange sizes={sizes} sale={saleOf(p)} /></p>}
 
           <SizePicker sizes={sizes} value={size} onChange={setSize} label={t('size')} />
 
