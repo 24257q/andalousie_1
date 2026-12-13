@@ -40,7 +40,7 @@ export function Footer() {
           </div>
           <p>{t('about')}</p>
           <p>{lang === 'ar' ? SHOP.addressAr : SHOP.addressFr}</p>
-          <p dir="ltr" className="footer-phone">+{SHOP.whatsapp}</p>
+          <p dir="ltr" className="footer-phone">+{SHOP.whatsappBusiness}</p>
         </div>
         <div>
           <h4>{t('categories')}</h4>
@@ -54,8 +54,8 @@ export function Footer() {
         </div>
         <div>
           <h4>{t('contact')}</h4>
-          <a className="footer-wa" href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noreferrer">
-            <IconWhatsapp width="18" height="18" /> WhatsApp
+          <a className="footer-wa" href={`https://wa.me/${SHOP.whatsappBusiness}`} target="_blank" rel="noreferrer">
+            <IconWhatsapp width="18" height="18" /> WhatsApp <bdi dir="ltr">+{SHOP.whatsappBusiness}</bdi>
           </a>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function MobileBar() {
       <a href={collectionUrl('all')}><IconStore /><span>{t('shop')}</span></a>
       <button onClick={() => ui.setSearchOpen(true)}><IconSearch /><span>{t('search')}</span></button>
       <button onClick={() => cart.setOpen(true)} className="mb-cart"><IconBag /><span className="count">{cart.count}</span><span>{t('cart')}</span></button>
-      <a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noreferrer"><IconWhatsapp /><span>{t('whatsapp')}</span></a>
+      <a href={`https://wa.me/${SHOP.whatsappBusiness}`} target="_blank" rel="noreferrer"><IconWhatsapp /><span>{t('whatsapp')}</span></a>
     </nav>
   );
 }
