@@ -2,17 +2,17 @@
 // GET: تحقق ميتا عند ربط الـ webhook. POST: رسائل جديدة.
 import { after } from 'next/server';
 import { authentic, sendText } from '@/lib/whatsapp/api';
-import { answer } from '@/lib/whatsapp/bot';
+import { answer, OWNER_CONTACT } from '@/lib/whatsapp/bot';
 import { save, history, pause, isPaused, botRepliesToday } from '@/lib/whatsapp/store';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-const PAUSE_HOURS = 12; // بعد تدخل بابو أو تحويل المحادثة له، يسكت البوت مع هذا الزبون
+const PAUSE_HOURS = 12; // إذا رد بابو بنفسه من نفس الرقم، يسكت البوت مع هذا الزبون
 const MAX_REPLIES_PER_DAY = 20; // حد أقصى لردود البوت لكل زبون في اليوم
 
-const HANDOFF_AR = 'شكراً لتواصلك مع دار العطور أندلسي. سيرد عليك بابو شخصياً في أقرب وقت.';
-const IMAGE_AR = 'شكراً، وصلتنا الصورة. سيتحقق بابو ويرد عليك شخصياً في أقرب وقت.';
+const HANDOFF_AR = `شكراً لتواصلك مع دار العطور أندلسي. لهذا الطلب راسل بابو مباشرة على واتساب ${OWNER_CONTACT} وسيرد عليك شخصياً.`;
+const IMAGE_AR = `شكراً. لا أستطيع قراءة الصور هنا، فأرسلها إلى بابو مباشرة على واتساب ${OWNER_CONTACT} مع اسمك وكود العطر، وسيتحقق ويرد عليك.`;
 const VOICE_AR = 'عذراً، لا أستطيع سماع الرسائل الصوتية. اكتب لنا اسم العطر أو كوده (مثل M07) وسنرد عليك فوراً.';
 
 export async function GET(req) {
@@ -65,10 +65,11 @@ async function onMessage(m) {
   const fresh = await save(waId, 'customer', text ?? `[${m.type}]`, m.id);
   if (!fresh || (await isPaused(waId))) return;
 
+  // handoffReason: يُسجَّل في سجل Vercel فقط، والبوت يبقى يجيب عن أسئلة العطور الأخرى
   const reply = async (body, handoffReason) => {
     await sendText(waId, body, m.id);
     await save(waId, 'bot', body);
-    if (handoffReason) await pause(waId, PAUSE_HOURS, handoffReason);
+    if (handoffReason) console.log('[wa-bot] handoff', waId, handoffReason);
   };
 
   if (text === null) {
