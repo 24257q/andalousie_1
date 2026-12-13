@@ -68,7 +68,7 @@ export default async function Customers({ searchParams }) {
           </table>
         )}
       </div>
-      <p className="muted small">تُحسب العطور (رجالي، نسائي، للجنسين) من الطلبات المؤكدة والمسلَّمة فقط. العطر المجاني لا يُحسب ضمن العشرة التالية. رقم المحل: +{SHOP.whatsapp}</p>
+      <p className="muted small">تُحسب العطور (رجالي، نسائي، للجنسين) من الطلبات المؤكدة والمسلَّمة فقط. العطر المجاني لا يُحسب ضمن العشرة التالية. رقم المحل: +{SHOP.whatsappBusiness}</p>
     </>
   );
 }

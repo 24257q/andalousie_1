@@ -38,7 +38,7 @@ export default async function Invoice({ params }) {
             <div>
             <div className="logo-main">ANDALOUSIE</div>
             <div>{SHOP.nameAr} — {SHOP.nameFr}</div>
-            <div className="muted small">{SHOP.addressAr} · WhatsApp +{SHOP.whatsapp}</div>
+            <div className="muted small">{SHOP.addressAr} · WhatsApp +{SHOP.whatsappBusiness}</div>
             </div>
           </div>
           <div style={{ textAlign: 'end' }}>

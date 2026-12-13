@@ -76,7 +76,7 @@ export default function ProductPage({ p, related, reviews }) {
             </div>
             <button className="btn-solid grow" onClick={() => cart.add(p, qty, size)}>{t('add')}</button>
           </div>
-          <a className="btn-wa" href={`https://wa.me/${SHOP.whatsapp}?text=${waText}`} target="_blank" rel="noreferrer">
+          <a className="btn-wa" href={`https://wa.me/${SHOP.whatsappBusiness}?text=${waText}`} target="_blank" rel="noreferrer">
             <IconWhatsapp width="20" height="20" /> {t('orderNow')}
           </a>
 

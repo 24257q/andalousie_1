@@ -61,7 +61,7 @@ export default function CartDrawer() {
     cart.clear();
     cart.setOpen(false);
     setSending(false);
-    window.location.href = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
+    window.location.href = `https://wa.me/${SHOP.whatsappBusiness}?text=${encodeURIComponent(text)}`;
   }
 
   if (!cart.open) return null;

@@ -57,7 +57,7 @@ export default function QuickView() {
             </div>
             <button className="btn-solid grow" onClick={() => { cart.add(p, qty, size); close(); }}>{t('add')}</button>
           </div>
-          <a className="btn-wa" href={`https://wa.me/${SHOP.whatsapp}?text=${waText}`} target="_blank" rel="noreferrer">
+          <a className="btn-wa" href={`https://wa.me/${SHOP.whatsappBusiness}?text=${waText}`} target="_blank" rel="noreferrer">
             <IconWhatsapp width="20" height="20" /> {t('orderNow')}
           </a>
           <a className="qv-more" href={`/p/${p.code.toLowerCase()}`}>{t('viewDetails')} ←</a>
