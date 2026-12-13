@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLang, useCart, useUi } from './Providers';
-import { SHOP, money, catLabel, famLabel, wasOf } from '@/lib/config';
+import { SHOP, catLabel, famLabel, wasOf } from '@/lib/config';
+import { buildQuickMessage } from '@/lib/waMessage';
 import { sizesOf, notesOf } from '@/lib/product';
 import Bottle from './Bottle';
 import { Stars, NoteCircle, SizePicker, Price, SaleTag } from './Bits';
@@ -23,9 +24,7 @@ export default function QuickView() {
   const sizes = sizesOf(p);
   const top = notesOf(p).top.slice(0, 4);
   const close = () => ui.setQuick(null);
-  const waText = encodeURIComponent(
-    `${lang === 'ar' ? 'السلام عليكم، أريد طلب' : 'Bonjour, je souhaite commander'}: ${p.code} ${p.name}${size.s ? ` (${size.s})` : ''} × ${qty} = ${money(size.p * qty)}`
-  );
+  const waText = encodeURIComponent(buildQuickMessage({ lang, product: p, size, qty }));
 
   return (
     <div className="overlay center-overlay" onClick={close}>

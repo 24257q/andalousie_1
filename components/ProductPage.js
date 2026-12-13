@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useLang, useCart, collectionUrl } from './Providers';
 import { SHOP, money, catLabel, famLabel, wasOf } from '@/lib/config';
+import { buildQuickMessage } from '@/lib/waMessage';
 import { sizesOf, notesOf, describe } from '@/lib/product';
 import Bottle from './Bottle';
 import ProductCard from './ProductCard';
@@ -23,9 +24,7 @@ export default function ProductPage({ p, related, reviews }) {
   const d = describe(p, lang);
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
 
-  const waText = encodeURIComponent(
-    `${lang === 'ar' ? 'السلام عليكم، أريد طلب' : 'Bonjour, je souhaite commander'}: ${p.code} ${p.name}${size.s ? ` (${size.s})` : ''} × ${qty} = ${money(size.p * qty)}`
-  );
+  const waText = encodeURIComponent(buildQuickMessage({ lang, product: p, size, qty }));
 
   return (
     <>
