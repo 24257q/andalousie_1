@@ -21,6 +21,7 @@ export default async function PanelLayout({ children }) {
         <a href="/admin/customers">👥 الزبائن</a>
         <a href="/admin/reviews">⭐ التقييمات</a>
         <a href="/admin/images">🖼️ صور حقيقية</a>
+        <a href="/admin/whatsapp">💬 الرد الآلي</a>
         <a href="/" target="_blank">🌐 عرض الموقع</a>
         <form action={logoutAction} className="bottom">
           <button>↩ خروج</button>
