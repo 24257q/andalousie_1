@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getOrder } from '@/lib/orders';
 import { deleteOrder } from '../../../actions';
+import ConfirmButton from '../../../ConfirmButton';
 import { SHOP, LOYALTY, COUNTED_STATUSES, money, payLabel, statusLabel } from '@/lib/config';
 import { loyaltyFor } from '@/lib/loyalty';
 import LoyaltyDots from '@/components/LoyaltyDots';
@@ -25,7 +26,7 @@ export default async function Invoice({ params }) {
           <a href="/admin/orders" className="btn btn-light btn-sm">الطلبات</a>
           <form action={deleteOrder}>
             <input type="hidden" name="id" value={o.id} />
-            <button className="btn btn-danger btn-sm">حذف</button>
+            <ConfirmButton className="btn btn-danger btn-sm" message={`حذف الطلب #${o.id} نهائياً؟ لا يمكن التراجع، وتعود كمياته إلى المخزون. لإلغائه فقط غيّر حالته إلى «ملغى».`}>حذف</ConfirmButton>
           </form>
         </div>
       </div>

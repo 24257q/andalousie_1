@@ -4,6 +4,7 @@ import { saveProduct } from '../../../actions';
 import { CATEGORIES, FAMILIES } from '@/lib/config';
 import { sizesOf } from '@/lib/product';
 import { parseNotes } from '@/lib/ingredients';
+import ImageUpload from './ImageUpload';
 
 function NotesPreview({ text }) {
   const list = parseNotes(text);
@@ -21,6 +22,8 @@ export default function ProductForm({ product: p }) {
   const [state, action, pending] = useActionState(saveProduct, null);
   const [sizes, setSizes] = useState(sizesOf(p).map((x) => ({ s: x.s || '50ml', p: x.p, c: x.c })));
   const [notes, setNotes] = useState({ top: p.notes_top || '', heart: p.notes_heart || '', base: p.notes_base || '' });
+  const [image, setImage] = useState(p.image || '');
+  const [gallery, setGallery] = useState(p.gallery || '');
   const setRow = (i, k, v) => setSizes(sizes.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
 
   return (
@@ -42,6 +45,7 @@ export default function ProductForm({ product: p }) {
             {FAMILIES.map((f) => <option key={f.id} value={f.id}>{f.ar}</option>)}
           </select>
         </label>
+        <label className="field"><span>الكمية في المخزون (اتركها فارغة إذا لا تريد تتبعها)</span><input type="number" name="stock" defaultValue={p.stock ?? ''} placeholder="مثال: 12" /></label>
         <label className="field check" style={{ alignSelf: 'end' }}><input type="checkbox" name="active" defaultChecked={Boolean(p.active)} /><span>ظاهر في الموقع</span></label>
       </div>
 
@@ -74,8 +78,18 @@ export default function ProductForm({ product: p }) {
 
       <h2 style={{ marginTop: 24 }}>الصور والوصف</h2>
       <div className="form-grid">
-        <label className="field"><span>الصورة الرئيسية</span><input name="image" defaultValue={p.image} dir="ltr" placeholder="/products/m01.webp أو https://…" /></label>
-        <label className="field"><span>صور إضافية (رابط في كل سطر) — تظهر في معرض صفحة العطر، والأولى تظهر عند المرور على البطاقة</span><textarea name="gallery" defaultValue={p.gallery || ''} rows={2} dir="ltr" /></label>
+        <div className="field">
+          <span>الصورة الرئيسية</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {image && <img src={image} alt="" className="upload-preview" />}
+          <input name="image" value={image} onChange={(e) => setImage(e.target.value)} dir="ltr" placeholder="/products/m01.webp أو https://…" />
+          <ImageUpload label="⬆ رفع صورة من الهاتف أو الحاسوب" onDone={setImage} />
+        </div>
+        <div className="field">
+          <span>صور إضافية (رابط في كل سطر) — تظهر في معرض صفحة العطر، والأولى تظهر عند المرور على البطاقة</span>
+          <textarea name="gallery" value={gallery} onChange={(e) => setGallery(e.target.value)} rows={2} dir="ltr" />
+          <ImageUpload label="⬆ إضافة صورة للمعرض" onDone={(url) => setGallery(gallery.trim() ? `${gallery.trim()}\n${url}` : url)} />
+        </div>
         <label className="field full"><span>مقدمة الوصف بالعربية (اختياري — يُكتب الوصف الكامل تلقائياً من المكونات)</span><textarea name="description_ar" defaultValue={p.description_ar} rows={2} /></label>
         <label className="field full"><span>Introduction en français (optionnel)</span><textarea name="description_fr" defaultValue={p.description_fr} rows={2} dir="ltr" /></label>
       </div>

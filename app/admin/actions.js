@@ -5,6 +5,7 @@ import { login, logout, requireAdmin } from '@/lib/auth';
 import { run, query } from '@/lib/db';
 import { createOrder } from '@/lib/orders';
 import { loyaltyFor } from '@/lib/loyalty';
+import { syncStock, releaseStock } from '@/lib/stock';
 import { CATEGORIES, FAMILIES, STATUSES, normPhone } from '@/lib/config';
 
 const s = (fd, k) => String(fd.get(k) ?? '').trim();
@@ -50,15 +51,16 @@ export async function saveProduct(_prev, fd) {
     s(fd, 'notes_heart'),
     s(fd, 'notes_base'),
     s(fd, 'gallery'),
+    s(fd, 'stock') === '' ? null : Math.floor(Number(s(fd, 'stock')) || 0),
   ];
   if (!values[0] || !values[1]) return { error: 'الكود والاسم مطلوبان' };
-  const cols = 'code=?, name=?, brand=?, category=?, size=?, price=?, cost=?, description_ar=?, description_fr=?, image=?, active=?, family=?, sizes=?, notes_top=?, notes_heart=?, notes_base=?, gallery=?';
+  const cols = 'code=?, name=?, brand=?, category=?, size=?, price=?, cost=?, description_ar=?, description_fr=?, image=?, active=?, family=?, sizes=?, notes_top=?, notes_heart=?, notes_base=?, gallery=?, stock=?';
   try {
     if (id) {
       await run(`UPDATE products SET ${cols} WHERE id=?`, [...values, id]);
     } else {
       await run(
-        `INSERT INTO products (code, name, brand, category, size, price, cost, description_ar, description_fr, image, active, family, sizes, notes_top, notes_heart, notes_base, gallery)
+        `INSERT INTO products (code, name, brand, category, size, price, cost, description_ar, description_fr, image, active, family, sizes, notes_top, notes_heart, notes_base, gallery, stock)
          VALUES (${values.map(() => '?').join(', ')})`,
         values
       );
@@ -84,11 +86,38 @@ export async function deleteReview(fd) {
   revalidatePath('/', 'layout');
 }
 
+// منتج له مبيعات لا يُحذف بل يُخفى (حتى تبقى الفواتير ونقاط الولاء صحيحة)
 export async function deleteProduct(fd) {
   await requireAdmin();
-  await run('DELETE FROM products WHERE id = ?', [Number(fd.get('id'))]);
+  const id = Number(fd.get('id'));
+  const [sold] = await query('SELECT COUNT(*) AS n FROM order_items WHERE product_id = ?', [id]);
+  if (Number(sold.n) > 0) {
+    await run('UPDATE products SET active = 0 WHERE id = ?', [id]);
+    revalidatePath('/');
+    redirect('/admin/products?msg=hidden');
+  }
+  await run('DELETE FROM products WHERE id = ?', [id]);
+  revalidatePath('/');
+  redirect('/admin/products?msg=deleted');
+}
+
+export async function setProductActive(fd) {
+  await requireAdmin();
+  await run('UPDATE products SET active = ? WHERE id = ?', [fd.get('active') === '1' ? 1 : 0, Number(fd.get('id'))]);
   revalidatePath('/');
   redirect('/admin/products');
+}
+
+// رفع صورة من اللوحة: تُصغَّر في المتصفح ثم تُحفظ في قاعدة البيانات وتُعرض من /img/رقم
+const IMAGE_TYPES = ['image/webp', 'image/jpeg', 'image/png'];
+export async function uploadImage(dataUrl) {
+  await requireAdmin();
+  const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(String(dataUrl || ''));
+  if (!m || !IMAGE_TYPES.includes(m[1])) return { error: 'صيغة الصورة غير مدعومة' };
+  const buf = Buffer.from(m[2], 'base64');
+  if (buf.length > 1.5 * 1024 * 1024) return { error: 'الصورة كبيرة جداً' };
+  const r = await run('INSERT INTO images (mime, data) VALUES (?, ?)', [m[1], buf]);
+  return { url: `/img/${Number(r.lastInsertRowid)}` };
 }
 
 // ---------- المبيعات والطلبات ----------
@@ -125,6 +154,7 @@ export async function createSale(_prev, fd) {
     if (e.message === 'reward') return { error: 'العطر المجاني يجب أن يكون عطراً موجوداً في هذه الفاتورة' };
     throw e;
   }
+  revalidatePath('/', 'layout');
   redirect(`/admin/invoice/${order.id}`);
 }
 
@@ -141,12 +171,15 @@ export async function setOrderStatus(id, status) {
   await requireAdmin();
   if (!STATUSES.some((x) => x.id === status)) return;
   await run('UPDATE orders SET status = ? WHERE id = ?', [status, Number(id)]);
-  revalidatePath('/admin', 'layout');
+  await syncStock(id);
+  revalidatePath('/', 'layout');
 }
 
 export async function deleteOrder(fd) {
   await requireAdmin();
   const id = Number(fd.get('id'));
+  await releaseStock(id);
+  revalidatePath('/', 'layout');
   await run('DELETE FROM order_items WHERE order_id = ?', [id]);
   await run('DELETE FROM orders WHERE id = ?', [id]);
   redirect('/admin/orders');

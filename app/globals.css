@@ -663,3 +663,11 @@ bdi { unicode-bidi: isolate; }
 .price-was { color: #9a9a9a; font-weight: 400; font-size: .85em; margin-inline-end: 4px; }
 .price-now { color: #c8102e; font-weight: 700; }
 .sale-tag { display: inline-block; margin-inline-start: 10px; background: #c8102e; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; vertical-align: middle; }
+
+/* رفع الصور والمخزون */
+.upload { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.upload label { cursor: pointer; }
+.upload-preview { width: 90px; height: 110px; object-fit: cover; border-radius: 6px; margin-bottom: 6px; }
+.out-stock { color: var(--danger) !important; }
+.pcard-out { position: absolute; inset: auto 8px 8px auto; background: #fff; color: var(--danger); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; }
+button:disabled.btn-solid, .round-btn:disabled { opacity: 0.45; cursor: not-allowed; }

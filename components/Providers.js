@@ -1,4 +1,5 @@
 'use client';
+import { isOut } from '@/lib/stockView';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { T } from '@/lib/i18n';
@@ -38,6 +39,7 @@ export function Providers({ lang, categories = [], children }) {
     subtotal: items.reduce((s, i) => s + i.price * i.qty, 0),
     // size: الحجم المختار {s, p}؛ إذا لم يُحدد يُؤخذ أول حجم
     add: (p, qty = 1, size) => {
+      if (isOut(p)) return;
       const v = size || sizesOf(p)[0];
       const key = `${p.id}|${v.s}`;
       const found = items.find((i) => i.key === key);

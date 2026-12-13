@@ -1,4 +1,5 @@
 'use client';
+import { isOut } from '@/lib/stockView';
 import { useEffect, useState } from 'react';
 import { useLang, useCart, useUi } from './Providers';
 import { SHOP, money, catLabel, famLabel, wasOf } from '@/lib/config';
@@ -55,7 +56,7 @@ export default function QuickView() {
               <span>{qty}</span>
               <button onClick={() => setQty(qty + 1)}>+</button>
             </div>
-            <button className="btn-solid grow" onClick={() => { cart.add(p, qty, size); close(); }}>{t('add')}</button>
+            <button className="btn-solid grow" disabled={isOut(p)} onClick={() => { cart.add(p, qty, size); close(); }}>{isOut(p) ? t('outOfStock') : t('add')}</button>
           </div>
           <a className="btn-wa" href={`https://wa.me/${SHOP.whatsapp}?text=${waText}`} target="_blank" rel="noreferrer">
             <IconWhatsapp width="20" height="20" /> {t('orderNow')}

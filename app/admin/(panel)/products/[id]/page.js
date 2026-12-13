@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { query } from '@/lib/db';
-import { deleteProduct } from '../../../actions';
+import { deleteProduct, setProductActive } from '../../../actions';
+import ConfirmButton from '../../../ConfirmButton';
 import ProductForm from './ProductForm';
 
 export default async function EditProduct({ params }) {
@@ -15,10 +16,19 @@ export default async function EditProduct({ params }) {
       <div className="page-head">
         <h1>{product.id ? `تعديل ${product.code}` : 'منتج جديد'}</h1>
         {product.id ? (
-          <form action={deleteProduct}>
-            <input type="hidden" name="id" value={product.id} />
-            <button className="btn btn-danger btn-sm">حذف المنتج</button>
-          </form>
+          <div className="toolbar">
+            <form action={setProductActive}>
+              <input type="hidden" name="id" value={product.id} />
+              <input type="hidden" name="active" value={product.active ? '0' : '1'} />
+              <ConfirmButton className="btn btn-light btn-sm" message={product.active ? `إخفاء ${product.code} من الموقع؟ يبقى في اللوحة والفواتير.` : `إظهار ${product.code} في الموقع؟`}>
+                {product.active ? 'إخفاء من الموقع' : 'إظهار في الموقع'}
+              </ConfirmButton>
+            </form>
+            <form action={deleteProduct}>
+              <input type="hidden" name="id" value={product.id} />
+              <ConfirmButton className="btn btn-danger btn-sm" message={`حذف ${product.code} نهائياً؟ إذا كان له مبيعات سابقة سيُخفى فقط ولن يُحذف.`}>حذف المنتج</ConfirmButton>
+            </form>
+          </div>
         ) : null}
       </div>
       <ProductForm product={product} />

@@ -1,4 +1,5 @@
 'use client';
+import { isOut } from '@/lib/stockView';
 import { useState } from 'react';
 import { useLang, useCart, collectionUrl } from './Providers';
 import { SHOP, money, catLabel, famLabel, wasOf } from '@/lib/config';
@@ -74,7 +75,7 @@ export default function ProductPage({ p, related, reviews }) {
               <span>{qty}</span>
               <button onClick={() => setQty(qty + 1)} aria-label="+">+</button>
             </div>
-            <button className="btn-solid grow" onClick={() => cart.add(p, qty, size)}>{t('add')}</button>
+            <button className="btn-solid grow" disabled={isOut(p)} onClick={() => cart.add(p, qty, size)}>{isOut(p) ? t('outOfStock') : t('add')}</button>
           </div>
           <a className="btn-wa" href={`https://wa.me/${SHOP.whatsapp}?text=${waText}`} target="_blank" rel="noreferrer">
             <IconWhatsapp width="20" height="20" /> {t('orderNow')}
@@ -85,7 +86,7 @@ export default function ProductPage({ p, related, reviews }) {
             <li><span>{t('type')}:</span> {catLabel(p.category, lang)}</li>
             {p.family && <li><span>{t('family')}:</span> <a href={collectionUrl('all', p.family)}>{famLabel(p.family, lang)}</a></li>}
             {sizes.length === 1 && sizes[0].s && <li><span>{t('size')}:</span> <bdi>{sizes[0].s}</bdi></li>}
-            <li><span>{t('availability')}:</span> <span className="in-stock">● {t('inStock')}</span></li>
+            <li><span>{t('availability')}:</span> {isOut(p) ? <span className="out-stock">● {t('outOfStock')}</span> : <span className="in-stock">● {t('inStock')}</span>}</li>
           </ul>
 
           <ul className="pdp-trust">
@@ -161,7 +162,7 @@ export default function ProductPage({ p, related, reviews }) {
       {/* شريط شراء ثابت على الهاتف */}
       <div className="sticky-buy">
         <div className="sticky-info"><strong><bdi>{p.name}</bdi></strong><span><bdi>{money(size.p)}</bdi></span></div>
-        <button className="btn-solid" onClick={() => cart.add(p, qty, size)}>{t('add')}</button>
+        <button className="btn-solid" disabled={isOut(p)} onClick={() => cart.add(p, qty, size)}>{isOut(p) ? t('outOfStock') : t('add')}</button>
       </div>
     </>
   );
