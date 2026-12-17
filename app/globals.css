@@ -248,6 +248,7 @@ h1, h2, h3, h4 { color: var(--ink); }
 .footer li button:hover { color: var(--ink); }
 .footer-phone { text-align: start; color: var(--ink); }
 .footer-wa { display: inline-flex; gap: 8px; align-items: center; color: var(--wa); font-weight: 600; }
+.footer-social { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-weight: 600; color: inherit; }
 .disclaimer { font-size: 12px; border-top: 1px solid #e2e2e2; padding: 16px 0; margin: 0; }
 .copy { text-align: center; padding: 14px 16px; border-top: 1px solid #e2e2e2; font-size: 13px; }
 

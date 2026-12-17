@@ -1,7 +1,7 @@
 'use client';
 import { useLang, useCart, useUi, collectionUrl } from './Providers';
 import { SHOP, PAYMENTS, LOGO } from '@/lib/config';
-import { IconTruck, IconChat, IconCard, IconStore, IconSearch, IconBag, IconWhatsapp } from './Icons';
+import { IconTruck, IconChat, IconCard, IconStore, IconSearch, IconBag, IconWhatsapp, IconInstagram, IconTiktok } from './Icons';
 
 export function Features() {
   const { t } = useLang();
@@ -57,6 +57,16 @@ export function Footer() {
           <a className="footer-wa" href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noreferrer">
             <IconWhatsapp width="18" height="18" /> WhatsApp
           </a>
+          {SHOP.instagram && (
+            <a className="footer-social" href={SHOP.instagram} target="_blank" rel="noreferrer">
+              <IconInstagram width="18" height="18" /> Instagram
+            </a>
+          )}
+          {SHOP.tiktok && (
+            <a className="footer-social" href={SHOP.tiktok} target="_blank" rel="noreferrer">
+              <IconTiktok width="18" height="18" /> TikTok
+            </a>
+          )}
         </div>
       </div>
       <div className="container">
